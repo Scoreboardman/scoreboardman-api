@@ -72,7 +72,7 @@ export default async function handler(req, res) {
       throw new Error('GEMINI_API_KEY is missing in Vercel Environment Variables.');
     }
 
-    const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
+    const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${apiKey}`;
 
     const payload = {
       systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
@@ -80,7 +80,6 @@ export default async function handler(req, res) {
       generationConfig: {
         temperature: 0.35,
         maxOutputTokens: 1024,
-        thinkingConfig: { thinkingBudget: 0 },
         responseMimeType: 'application/json',
         responseSchema: {
           type: 'OBJECT',
