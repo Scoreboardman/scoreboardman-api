@@ -79,6 +79,8 @@ export default async function handler(req, res) {
       contents: conversationHistory,
       generationConfig: {
         temperature: 0.35,
+        maxOutputTokens: 1024,
+        thinkingConfig: { thinkingBudget: 0 },
         responseMimeType: 'application/json',
         responseSchema: {
           type: 'OBJECT',
@@ -110,11 +112,23 @@ export default async function handler(req, res) {
     });
 
     const data = await geminiRes.json();
+
+    if (!geminiRes.ok) {
+      console.error('Gemini API HTTP Error:', geminiRes.status, JSON.stringify(data));
+      return res.status(200).json({
+        reply: `API Diagnostic (${geminiRes.status}): ${data?.error?.message || 'Check GEMINI_API_KEY in Vercel.'}`,
+        rawModelText: null,
+        leadCaptured: false
+      });
+    }
+
     const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
 
     if (!rawText) {
+      const finishReason = data?.candidates?.[0]?.finishReason || 'NO_CANDIDATE';
+      console.error('Empty Gemini response:', JSON.stringify(data));
       return res.status(200).json({
-        reply: "Sorry, I had a quick hiccup reaching the quote system. Could you try sending that again?",
+        reply: `Diagnostic (${finishReason}): Gemini returned an empty response. Please try again.`,
         rawModelText: null,
         leadCaptured: false
       });
