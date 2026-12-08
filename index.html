@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Scoreboard Man | Nevco Quote Desk</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', sans-serif; margin: 0; background: transparent; }
+    .chat-scroll::-webkit-scrollbar { width: 6px; }
+    .chat-scroll::-webkit-scrollbar-track { background: transparent; }
+    .chat-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    @keyframes pulseDot {
+      0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+      40% { transform: scale(1); opacity: 1; }
+    }
+    .dot-1 { animation: pulseDot 1.4s infinite ease-in-out both; animation-delay: -0.32s; }
+    .dot-2 { animation: pulseDot 1.4s infinite ease-in-out both; animation-delay: -0.16s; }
+    .dot-3 { animation: pulseDot 1.4s infinite ease-in-out both; }
+  </style>
+</head>
+<body class="text-slate-800">
+
+  <div class="w-full max-w-3xl mx-auto bg-white rounded-2xl shadow-md border border-slate-200 flex flex-col h-[640px] overflow-hidden">
+    <!-- Black Brand Header with Official Scoreboard Man Logo -->
+    <div class="bg-black text-white px-4 sm:px-5 py-3.5 border-b border-zinc-800 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3.5">
+        <svg class="h-8 sm:h-9 w-auto shrink-0" viewBox="0 0 640 112" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The Scoreboard Man">
+          <text x="0" y="64" fill="#FFFFFF" font-family="'Inter', Arial, sans-serif" font-weight="900" font-size="60" letter-spacing="1.5">SCOREBOARD</text>
+          <text x="458" y="64" fill="#F2851D" font-family="'Inter', Arial, sans-serif" font-weight="900" font-size="60" letter-spacing="1.5">MAN</text>
+          <path d="M463 23L465.8 31.5L471.2 29.5L469.5 36.2L475.5 38.8L468.5 44.5L470.2 49.2L463.8 47.8V57H461.4V47.8L455 49.2L456.7 44.5L449.7 38.8L455.7 36.2L454 29.5L459.4 31.5L463 23Z" fill="#000000"/>
+          <rect x="0" y="82" width="618" height="6.5" rx="1" fill="#F2851D"/>
+        </svg>
+        <div class="hidden sm:block border-l border-zinc-800 pl-3.5">
+          <p class="text-xs font-semibold text-zinc-100">Nevco Quote Desk</p>
+          <p class="text-[11px] text-zinc-400">Authorized Dealer Since 1971</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <span class="inline-flex items-center gap-1.5 text-[11px] font-medium text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-full border border-emerald-500/25">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Online
+        </span>
+        <button id="resetBtn" type="button" class="text-xs font-medium bg-zinc-900 hover:bg-zinc-800 text-zinc-200 px-2.5 py-1.5 rounded-lg border border-zinc-700 transition">
+          Restart
+        </button>
+      </div>
+    </div>
+
+    <!-- Messages Container -->
+    <div id="chatMessages" class="flex-1 p-4 sm:p-5 overflow-y-auto chat-scroll space-y-4 bg-slate-50/50"></div>
+
+    <!-- Typing Indicator -->
+    <div id="typingIndicator" class="hidden px-5 py-2 bg-slate-50/50">
+      <div class="inline-flex items-center gap-1.5 bg-white border border-slate-200 px-3.5 py-2.5 rounded-2xl rounded-bl-sm shadow-xs">
+        <span class="w-2 h-2 bg-slate-400 rounded-full dot-1"></span>
+        <span class="w-2 h-2 bg-slate-400 rounded-full dot-2"></span>
+        <span class="w-2 h-2 bg-slate-400 rounded-full dot-3"></span>
+      </div>
+    </div>
+
+    <!-- Quick-Start Suggestion Chips -->
+    <div id="quickChips" class="px-4 pt-2.5 pb-1.5 bg-white border-t border-slate-100 flex flex-wrap gap-1.5">
+      <button type="button" data-prompt="We need an indoor hockey scoreboard for our community arena in Ontario." class="chip-btn text-xs font-medium bg-slate-100 hover:bg-orange-50 hover:text-[#D97214] hover:border-orange-300 text-slate-700 border border-slate-200 px-2.5 py-1.5 rounded-full transition">
+        🏒 Arena / Hockey
+      </button>
+      <button type="button" data-prompt="Looking for a multi-sport gym scoreboard for basketball and volleyball." class="chip-btn text-xs font-medium bg-slate-100 hover:bg-orange-50 hover:text-[#D97214] hover:border-orange-300 text-slate-700 border border-slate-200 px-2.5 py-1.5 rounded-full transition">
+        🏀 Gym / Basketball &amp; Volleyball
+      </button>
+      <button type="button" data-prompt="We're planning an outdoor football and track scoreboard upgrade." class="chip-btn text-xs font-medium bg-slate-100 hover:bg-orange-50 hover:text-[#D97214] hover:border-orange-300 text-slate-700 border border-slate-200 px-2.5 py-1.5 rounded-full transition">
+        🏈 Football / Track
+      </button>
+      <button type="button" data-prompt="We want a baseball scoreboard with pitch counts for our municipal field." class="chip-btn text-xs font-medium bg-slate-100 hover:bg-orange-50 hover:text-[#D97214] hover:border-orange-300 text-slate-700 border border-slate-200 px-2.5 py-1.5 rounded-full transition">
+        ⚾ Baseball / Pitch Count
+      </button>
+      <button type="button" data-prompt="Interested in a full-color LED video display or scorers table." class="chip-btn text-xs font-medium bg-slate-100 hover:bg-orange-50 hover:text-[#D97214] hover:border-orange-300 text-slate-700 border border-slate-200 px-2.5 py-1.5 rounded-full transition">
+        📺 LED Video / Scorers Table
+      </button>
+      <button type="button" data-prompt="We already have a Nevco scoreboard and need replacement parts or a wireless controller." class="chip-btn text-xs font-medium bg-slate-100 hover:bg-orange-50 hover:text-[#D97214] hover:border-orange-300 text-slate-700 border border-slate-200 px-2.5 py-1.5 rounded-full transition">
+        🔧 Parts / Controllers / Service
+      </button>
+    </div>
+
+    <!-- Input Bar (Matched to #F2851D LED Amber Orange) -->
+    <form id="chatForm" class="p-3 sm:p-4 bg-white flex items-center gap-2.5">
+      <input
+        id="userInput"
+        type="text"
+        placeholder="Tell us about your facility, sport, or question..."
+        autocomplete="off"
+        required
+        class="flex-1 text-sm bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-[#F2851D]/25 focus:border-[#F2851D] transition"
+      />
+      <button
+        id="sendBtn"
+        type="submit"
+        class="bg-[#F2851D] hover:bg-[#D97214] disabled:opacity-50 text-white font-semibold text-sm px-4 py-2.5 rounded-xl shadow-xs transition flex items-center gap-1.5 shrink-0"
+      >
+        <span>Send</span>
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M12 5l7 7-7 7" />
+        </svg>
+      </button>
+    </form>
+  </div>
+
+  <script>
+    // Points directly to api/chat.js hosted on the same Vercel project
+    const BACKEND_URL = "/api/chat";
+
+    const INITIAL_GREETING = "Welcome to The Scoreboard Man Quote Desk! Since 1971, we've helped schools, arenas, and municipalities across Canada design, install, and service Nevco scoreboards.\n\nTo point you to the right 2026 model, are you looking for an indoor or outdoor setup, which sport(s) will it score, and what city or province are you located in?";
+
+    let conversationHistory = [];
+
+    const chatMessages = document.getElementById('chatMessages');
+    const chatForm = document.getElementById('chatForm');
+    const userInput = document.getElementById('userInput');
+    const sendBtn = document.getElementById('sendBtn');
+    const typingIndicator = document.getElementById('typingIndicator');
+    const quickChips = document.getElementById('quickChips');
+
+    function appendMessage(text, sender) {
+      const wrapper = document.createElement('div');
+      wrapper.className = sender === 'user' ? 'flex justify-end' : 'flex justify-start';
+
+      const bubble = document.createElement('div');
+      bubble.className = sender === 'user'
+        ? 'max-w-[82%] bg-[#F2851D] text-white text-sm px-4 py-3 rounded-2xl rounded-br-sm shadow-xs whitespace-pre-line leading-relaxed'
+        : 'max-w-[85%] bg-white text-slate-800 border border-slate-200 text-sm px-4 py-3 rounded-2xl rounded-bl-sm shadow-xs whitespace-pre-line leading-relaxed';
+
+      bubble.textContent = text;
+      wrapper.appendChild(bubble);
+      chatMessages.appendChild(wrapper);
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    async function handleSend(text) {
+      const clean = text.trim();
+      if (!clean) return;
+
+      appendMessage(clean, 'user');
+      conversationHistory.push({ role: 'user', parts: [{ text: clean }] });
+
+      userInput.value = '';
+      userInput.disabled = true;
+      sendBtn.disabled = true;
+      typingIndicator.classList.remove('hidden');
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+
+      try {
+        const res = await fetch(BACKEND_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ conversationHistory })
+        });
+
+        const data = await res.json();
+        appendMessage(data.reply, 'bot');
+
+        if (data.rawModelText) {
+          conversationHistory.push({ role: 'model', parts: [{ text: data.rawModelText }] });
+        }
+      } catch (err) {
+        appendMessage("Sorry, I hit a quick connection snag. Please try again or call our Orillia team at 1 (800) 363-8196.", 'bot');
+      } finally {
+        typingIndicator.classList.add('hidden');
+        userInput.disabled = false;
+        sendBtn.disabled = false;
+        userInput.focus();
+      }
+    }
+
+    function initChat() {
+      chatMessages.innerHTML = '';
+      conversationHistory = [
+        {
+          role: 'model',
+          parts: [{
+            text: JSON.stringify({
+              reply: INITIAL_GREETING,
+              leadCaptured: false,
+              leadReport: null
+            })
+          }]
+        }
+      ];
+      appendMessage(INITIAL_GREETING, 'bot');
+    }
+
+    chatForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      handleSend(userInput.value);
+    });
+
+    quickChips.addEventListener('click', (e) => {
+      const btn = e.target.closest('.chip-btn');
+      if (btn && !sendBtn.disabled) {
+        handleSend(btn.dataset.prompt);
+      }
+    });
+
+    document.getElementById('resetBtn').addEventListener('click', initChat);
+    window.addEventListener('load', initChat);
+  </script>
+</body>
+</html>
