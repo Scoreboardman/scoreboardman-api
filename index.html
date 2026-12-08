@@ -173,18 +173,7 @@
 
     function initChat() {
       chatMessages.innerHTML = '';
-      conversationHistory = [
-        {
-          role: 'model',
-          parts: [{
-            text: JSON.stringify({
-              reply: INITIAL_GREETING,
-              leadCaptured: false,
-              leadReport: null
-            })
-          }]
-        }
-      ];
+      conversationHistory = [];
       appendMessage(INITIAL_GREETING, 'bot');
     }
 
