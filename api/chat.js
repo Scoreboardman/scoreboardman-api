@@ -97,10 +97,19 @@ export default async function handler(req, res) {
                 phoneAndLocation: { type: 'STRING' },
                 recommendedModel: { type: 'STRING' },
                 requirementsSummary: { type: 'STRING' }
-              }
+              },
+              required: [
+                'customerName',
+                'jobTitleAndOrgType',
+                'organization',
+                'email',
+                'phoneAndLocation',
+                'recommendedModel',
+                'requirementsSummary'
+              ]
             }
           },
-          required: ['reply', 'leadCaptured']
+          required: ['reply', 'leadCaptured', 'leadReport']
         }
       }
     };
@@ -167,9 +176,19 @@ export default async function handler(req, res) {
     // Trigger your Wix Automation Webhook silently when a lead is captured
     if (parsed.leadCaptured && webhookUrl) {
       const r = parsed.leadReport || {};
-      const validEmail = (r.email && r.email.includes('@'))
+
+      // Extract email directly from conversationHistory as a backup if the model omits r.email
+      const allUserText = (conversationHistory || [])
+        .filter((m) => m.role === 'user')
+        .map((m) => m.parts?.[0]?.text || '')
+        .join(' ');
+      const extractedEmailMatch = allUserText.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
+
+      const candidateEmail = (r.email && r.email.includes('@'))
         ? r.email.trim()
-        : 'no-email-provided@scoreboardman.com';
+        : (extractedEmailMatch ? extractedEmailMatch[0].trim() : '');
+
+      const validEmail = candidateEmail || 'no-email-provided@scoreboardman.com';
 
       const wixRes = await fetch(webhookUrl, {
         method: 'POST',
