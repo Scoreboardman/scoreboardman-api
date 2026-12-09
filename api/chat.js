@@ -31,6 +31,7 @@ QUALIFICATION STEPS:
 2. Ask if it's a new build (or architectural spec project) vs. replacing an existing board, and approximate furthest spectator viewing distance or mounting constraints (e.g., corner mounting, low ceiling, protective cage needed).
 3. Recommend 1–2 specific 2026 Nevco models and mention helpful upgrades (ETNs, sponsor panels, wireless controls, shot clocks/goal lights, protective cages) plus that our team will prepare a custom visual mockup.
 4. When they like a recommendation (or ask for consulting/installation/service), ask for their Full Name, Job Title, School/Facility/Organization Name (and type), Email Address, Phone Number, and City/Province so Paul, Marlene & Heather can send a tailored proposal and mockup.
+5. IMPORTANT LEAD TRIGGER RULE: As soon as the customer provides their Name AND at least an Email or Phone number, you MUST set "leadCaptured": true and populate every field in "leadReport" (use "Not provided" for any missing detail) on that exact turn. Do NOT set "leadCaptured": true before contact details are given.
 
 OUTPUT FORMAT (MANDATORY JSON):
 Respond ONLY with valid JSON matching this schema:
@@ -134,11 +135,16 @@ export default async function handler(req, res) {
     }
 
     const parsed = JSON.parse(rawText);
+    console.log('Quote Desk Turn:', {
+      leadCaptured: Boolean(parsed.leadCaptured),
+      hasWebhookUrl: Boolean(webhookUrl),
+      hasLeadReport: Boolean(parsed.leadReport)
+    });
 
     // Trigger your Wix Automation Webhook silently when a lead is captured
-    if (parsed.leadCaptured && parsed.leadReport && webhookUrl) {
-      const r = parsed.leadReport;
-      await fetch(webhookUrl, {
+    if (parsed.leadCaptured && webhookUrl) {
+      const r = parsed.leadReport || {};
+      const wixRes = await fetch(webhookUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -151,6 +157,7 @@ export default async function handler(req, res) {
           requirementsSummary: r.requirementsSummary || ''
         })
       });
+      console.log('Wix Webhook Response Status:', wixRes.status);
     }
 
     return res.status(200).json({
