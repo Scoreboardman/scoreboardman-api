@@ -167,6 +167,10 @@ export default async function handler(req, res) {
     // Trigger your Wix Automation Webhook silently when a lead is captured
     if (parsed.leadCaptured && webhookUrl) {
       const r = parsed.leadReport || {};
+      const validEmail = (r.email && r.email.includes('@'))
+        ? r.email.trim()
+        : 'no-email-provided@scoreboardman.com';
+
       const wixRes = await fetch(webhookUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -174,7 +178,7 @@ export default async function handler(req, res) {
           customerName: r.customerName || 'Not provided',
           jobTitleAndOrgType: r.jobTitleAndOrgType || 'Not provided',
           organization: r.organization || 'Not provided',
-          email: r.email || 'Not provided',
+          email: validEmail,
           phoneAndLocation: r.phoneAndLocation || 'Not provided',
           recommendedModel: r.recommendedModel || 'General Inquiry',
           requirementsSummary: r.requirementsSummary || ''
