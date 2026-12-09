@@ -105,16 +105,39 @@ export default async function handler(req, res) {
       }
     };
 
-    const geminiRes = await fetch(geminiUrl, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
-    });
+    // Helper to call Gemini with 1 automatic silent retry on temporary 503/429 spikes
+    const callGeminiWithRetry = async () => {
+      let res = await fetch(geminiUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
 
+      if (res.status === 503 || res.status === 429) {
+        await new Promise((resolve) => setTimeout(resolve, 1100));
+        res = await fetch(geminiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+      }
+      return res;
+    };
+
+    const geminiRes = await callGeminiWithRetry();
     const data = await geminiRes.json();
 
     if (!geminiRes.ok) {
       console.error('Gemini API HTTP Error:', geminiRes.status, JSON.stringify(data));
+
+      if (geminiRes.status === 503 || geminiRes.status === 429) {
+        return res.status(200).json({
+          reply: "Whoa—the internet just called an unexpected timeout and misfired on that play! ⏱️\n\nPlease copy and paste your last message and hit Send again—we'll be right back on the clock!",
+          rawModelText: null,
+          leadCaptured: false
+        });
+      }
+
       return res.status(200).json({
         reply: `API Diagnostic (${geminiRes.status}): ${data?.error?.message || 'Check GEMINI_API_KEY in Vercel.'}`,
         rawModelText: null,
@@ -157,7 +180,8 @@ export default async function handler(req, res) {
           requirementsSummary: r.requirementsSummary || ''
         })
       });
-      console.log('Wix Webhook Response Status:', wixRes.status);
+      const wixBody = await wixRes.text();
+      console.log('Wix Webhook Response:', wixRes.status, wixBody);
     }
 
     return res.status(200).json({
