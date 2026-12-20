@@ -111,7 +111,7 @@
 
     const INITIAL_GREETING = "Welcome to The Scoreboard Man Quote Desk! Since 1971, we've helped schools, arenas, and municipalities across Canada design, install, and service Nevco scoreboards.\n\nTo point you to the right 2026 model, are you looking for an indoor or outdoor setup, which sport(s) will it score, and what city or province are you located in?";
 
-    // Pre-built tailored openers when visitors click a specific product card on the website
+    // Pre-built tailored openers for every product card on scoreboardman.com/products/
     const TOPIC_GREETINGS = {
       "scoreboards": "Hey there! I see you're looking at Nevco Scoreboards.\n\nSince 1971, we've helped schools, arenas, and municipalities across Canada choose the right indoor or outdoor board. To point you to the best 2026 model, is this for an indoor or outdoor facility, which sport(s) will it score, and what city or province are you located in?",
       "shot-clocks": "Hey there! I see you're interested in Nevco Shot Clocks (including our SSC-7, SSC-T5, and tenth-second compliant SSC-T9 models).\n\nTo point you to the right setup, are these for basketball, lacrosse, or water polo—and are you pairing them with an existing Nevco scoreboard or starting fresh?",
@@ -121,7 +121,16 @@
       "baseball": "Hey there! I see you're checking out Baseball & Softball Scoreboards (our 1600 Series with built-in Pitch Count options and optional solar kits).\n\nAre you looking for a full line-score board or basic inning/run scoring, and where is your diamond located?",
       "video": "Hey there! I see you're interested in Full-Color LED Video Displays, VisionMax Portable Trailers, or LED Scorers Tables.\n\nIs this for an indoor arena/gymnasium or an outdoor stadium, and what city or province is your facility in?",
       "aquatic": "Hey there! I see you're looking into Aquatic & Pool Timing Scoreboards.\n\nIs this for an indoor natatorium or outdoor pool, and how many lanes do you need to score?",
-      "parts": "Hey there! I see you're looking for Nevco Replacement Parts, Wireless Controllers (MPCW7 / MPCX2), or Service.\n\nDo you happen to know your current Nevco scoreboard model number, and what city or province are you located in?"
+      "parts": "Hey there! I see you're looking for Nevco Replacement Parts, Wireless Controllers (MPCW7 / MPCX2), or Service.\n\nDo you happen to know your current Nevco scoreboard model number, and what city or province are you located in?",
+      "protective-cages": "Hey there! I see you're looking at our custom-engineered Metal Mesh Protective Cages & Screens—the industry standard for shielding gym and arena scoreboards from stray balls and pucks.\n\nWhat model or approximate dimensions is the scoreboard you're protecting, and what city or province is your facility located in?",
+      "corner-mounting": "Hey there! I see you're interested in our Corner Mounting Systems—ideal for gyms and multi-sport facilities where wall space is tight or sightlines are best from the corner.\n\nDo you already have a scoreboard model picked out (or existing board to mount), and what city or province are you in?",
+      "sponsor-panels": "Hey there! I see you're exploring Advertising & Sponsor Panels to help showcase community partners and offset the cost of your scoreboard investment.\n\nAre you adding these to an existing Nevco board or bundling them with a new scoreboard project, and where is your facility located?",
+      "message-centres": "Hey there! I see you're checking out LED Message Centres & Marquees—a great way to share game schedules, school announcements, and sponsor messages year-round.\n\nIs this for an indoor lobby/gym or an outdoor roadside/stadium entrance, and what city or province are you located in?",
+      "scorers-tables": "Hey there! I see you're interested in our 3.9mm LED Scorers Tables—perfect for high-impact gym branding, live stats, and rotating sponsor graphics right at courtside.\n\nHow many feet of table length are you looking to cover (e.g., 7 ft, 10 ft, or modular sections), and what city or province is your facility in?",
+      "time-of-day": "Hey there! I see you're looking at Time of Day Clocks for arenas, pools, gymnasiums, or multi-purpose facilities.\n\nIs this for an indoor or outdoor installation, and roughly how far away will people be viewing the clock?",
+      "finishlynx": "Hey there! I see you're exploring FinishLynx Advanced Photo-Finish Timing (1/1000-second accuracy, fully compatible with our outdoor track & field scoreboards).\n\nAre you outfitting a new track build or upgrading an existing timing system, and what city or province are you located in?",
+      "audio": "Hey there! I see you're checking out our Stadium Pro (1000–3000) and Arena Pro (500–2000) Audio Systems for crystal-clear game-day sound and announcements.\n\nIs this for an indoor arena/gymnasium or an outdoor stadium, and what city or province is your facility located in?",
+      "used-scoreboards": "Hey there! I see you're checking out our \"Still in the Game\" Used Scoreboards—we keep reconditioned boards in our Orillia warehouse ready for a second season.\n\nWhich sport and environment (indoor or outdoor) are you shopping for, and what city or province are you located in so we can check what's on the floor?"
     };
 
     let conversationHistory = [];
@@ -195,7 +204,6 @@
 
     function getCustomGreeting() {
       try {
-        // Check both the iframe URL and the parent Wix page URL (when same-origin)
         const ownParams = new URLSearchParams(window.location.search);
         let parentParams = new URLSearchParams();
         try {
@@ -208,9 +216,14 @@
 
         const topicKey = (ownParams.get('topic') || parentParams.get('topic') || '').toLowerCase().trim();
         const customItem = (ownParams.get('item') || parentParams.get('item') || '').trim();
+        const customItemLower = customItem.toLowerCase();
 
         if (topicKey && TOPIC_GREETINGS[topicKey]) {
           return TOPIC_GREETINGS[topicKey];
+        }
+        // Smart safeguard: if ?item= matches a known topic key, still use the robust greeting
+        if (customItemLower && TOPIC_GREETINGS[customItemLower]) {
+          return TOPIC_GREETINGS[customItemLower];
         }
         if (customItem) {
           return `Hey there! I see you're interested in ${customItem}.\n\nTo make sure we spec the exact right setup for your facility, is this for an indoor or outdoor installation, and what city or province are you located in?`;
@@ -239,13 +252,14 @@
       appendMessage(startingGreeting, 'bot');
     }
 
-    // Also allow passing a product topic dynamically into the embed via postMessage
     window.addEventListener('message', (event) => {
       if (event.data && event.data.type === 'SET_QUOTE_TOPIC') {
         const key = (event.data.topic || '').toLowerCase().trim();
         const item = (event.data.item || '').trim();
         if (key && TOPIC_GREETINGS[key]) {
           initChat(TOPIC_GREETINGS[key]);
+        } else if (item && TOPIC_GREETINGS[item.toLowerCase()]) {
+          initChat(TOPIC_GREETINGS[item.toLowerCase()]);
         } else if (item) {
           initChat(`Hey there! I see you're interested in ${item}.\n\nTo make sure we spec the exact right setup for your facility, is this for an indoor or outdoor installation, and what city or province are you located in?`);
         }
