@@ -106,10 +106,23 @@
   </div>
 
   <script>
-    // Points directly to api/chat.js hosted on the same Vercel project
+    // Relative path calls /api/chat on the same Vercel deployment automatically
     const BACKEND_URL = "/api/chat";
 
     const INITIAL_GREETING = "Welcome to The Scoreboard Man Quote Desk! Since 1971, we've helped schools, arenas, and municipalities across Canada design, install, and service Nevco scoreboards.\n\nTo point you to the right 2026 model, are you looking for an indoor or outdoor setup, which sport(s) will it score, and what city or province are you located in?";
+
+    // Pre-built tailored openers when visitors click a specific product card on the website
+    const TOPIC_GREETINGS = {
+      "scoreboards": "Hey there! I see you're looking at Nevco Scoreboards.\n\nSince 1971, we've helped schools, arenas, and municipalities across Canada choose the right indoor or outdoor board. To point you to the best 2026 model, is this for an indoor or outdoor facility, which sport(s) will it score, and what city or province are you located in?",
+      "shot-clocks": "Hey there! I see you're interested in Nevco Shot Clocks (including our SSC-7, SSC-T5, and tenth-second compliant SSC-T9 models).\n\nTo point you to the right setup, are these for basketball, lacrosse, or water polo—and are you pairing them with an existing Nevco scoreboard or starting fresh?",
+      "hockey": "Hey there! I see you're looking at indoor Hockey & Arena Scoreboards (our 4700 Series, from the classic 4711 up to 4-sided center-hung boards and goal lights).\n\nWhat city/province is your arena located in, and are you replacing an existing board or outfitting a new build?",
+      "basketball": "Hey there! I see you're interested in Indoor Basketball & Volleyball Scoreboards (including our 2700 Series with Intelligent Captions™ so you never need a ladder to switch sports).\n\nAre you looking for a wall-mounted or corner-mounted gym setup, and what city or province are you located in?",
+      "football": "Hey there! I see you're exploring Outdoor Football, Soccer, Lacrosse & Track Scoreboards (our 3600, 5600, and 7600 Series).\n\nWhich sports will the field host, and roughly how far away will the furthest spectators be sitting?",
+      "baseball": "Hey there! I see you're checking out Baseball & Softball Scoreboards (our 1600 Series with built-in Pitch Count options and optional solar kits).\n\nAre you looking for a full line-score board or basic inning/run scoring, and where is your diamond located?",
+      "video": "Hey there! I see you're interested in Full-Color LED Video Displays, VisionMax Portable Trailers, or LED Scorers Tables.\n\nIs this for an indoor arena/gymnasium or an outdoor stadium, and what city or province is your facility in?",
+      "aquatic": "Hey there! I see you're looking into Aquatic & Pool Timing Scoreboards.\n\nIs this for an indoor natatorium or outdoor pool, and how many lanes do you need to score?",
+      "parts": "Hey there! I see you're looking for Nevco Replacement Parts, Wireless Controllers (MPCW7 / MPCX2), or Service.\n\nDo you happen to know your current Nevco scoreboard model number, and what city or province are you located in?"
+    };
 
     let conversationHistory = [];
 
@@ -120,9 +133,9 @@
     const typingIndicator = document.getElementById('typingIndicator');
     const quickChips = document.getElementById('quickChips');
 
-    function appendMessage(text, sender) {
+    function appendMessage(text, sender, leadCaptured = false) {
       const wrapper = document.createElement('div');
-      wrapper.className = sender === 'user' ? 'flex justify-end' : 'flex justify-start';
+      wrapper.className = sender === 'user' ? 'flex justify-end' : 'flex flex-col items-start gap-1.5';
 
       const bubble = document.createElement('div');
       bubble.className = sender === 'user'
@@ -131,6 +144,15 @@
 
       bubble.textContent = text;
       wrapper.appendChild(bubble);
+
+      // Show a subtle green confirmation badge when a lead is sent to the team
+      if (sender === 'bot' && leadCaptured) {
+        const badge = document.createElement('div');
+        badge.className = 'inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full';
+        badge.textContent = '✓ Quote request logged for Paul, Marlene & Heather';
+        wrapper.appendChild(badge);
+      }
+
       chatMessages.appendChild(wrapper);
       chatMessages.scrollTop = chatMessages.scrollHeight;
     }
@@ -156,7 +178,7 @@
         });
 
         const data = await res.json();
-        appendMessage(data.reply, 'bot');
+        appendMessage(data.reply, 'bot', Boolean(data.leadCaptured));
 
         if (data.rawModelText) {
           conversationHistory.push({ role: 'model', parts: [{ text: data.rawModelText }] });
@@ -171,11 +193,64 @@
       }
     }
 
-    function initChat() {
-      chatMessages.innerHTML = '';
-      conversationHistory = [];
-      appendMessage(INITIAL_GREETING, 'bot');
+    function getCustomGreeting() {
+      try {
+        // Check both the iframe URL and the parent Wix page URL (when same-origin)
+        const ownParams = new URLSearchParams(window.location.search);
+        let parentParams = new URLSearchParams();
+        try {
+          if (window.parent && window.parent.location) {
+            parentParams = new URLSearchParams(window.parent.location.search);
+          }
+        } catch (e) {
+          // Cross-origin iframe fallback handled via ownParams or postMessage
+        }
+
+        const topicKey = (ownParams.get('topic') || parentParams.get('topic') || '').toLowerCase().trim();
+        const customItem = (ownParams.get('item') || parentParams.get('item') || '').trim();
+
+        if (topicKey && TOPIC_GREETINGS[topicKey]) {
+          return TOPIC_GREETINGS[topicKey];
+        }
+        if (customItem) {
+          return `Hey there! I see you're interested in ${customItem}.\n\nTo make sure we spec the exact right setup for your facility, is this for an indoor or outdoor installation, and what city or province are you located in?`;
+        }
+      } catch (err) {
+        console.warn('URL param check skipped:', err);
+      }
+      return INITIAL_GREETING;
     }
+
+    function initChat(overrideGreeting) {
+      chatMessages.innerHTML = '';
+      const startingGreeting = overrideGreeting || getCustomGreeting();
+      conversationHistory = [
+        {
+          role: 'model',
+          parts: [{
+            text: JSON.stringify({
+              reply: startingGreeting,
+              leadCaptured: false,
+              leadReport: null
+            })
+          }]
+        }
+      ];
+      appendMessage(startingGreeting, 'bot');
+    }
+
+    // Also allow passing a product topic dynamically into the embed via postMessage
+    window.addEventListener('message', (event) => {
+      if (event.data && event.data.type === 'SET_QUOTE_TOPIC') {
+        const key = (event.data.topic || '').toLowerCase().trim();
+        const item = (event.data.item || '').trim();
+        if (key && TOPIC_GREETINGS[key]) {
+          initChat(TOPIC_GREETINGS[key]);
+        } else if (item) {
+          initChat(`Hey there! I see you're interested in ${item}.\n\nTo make sure we spec the exact right setup for your facility, is this for an indoor or outdoor installation, and what city or province are you located in?`);
+        }
+      }
+    });
 
     chatForm.addEventListener('submit', (e) => {
       e.preventDefault();
@@ -189,8 +264,8 @@
       }
     });
 
-    document.getElementById('resetBtn').addEventListener('click', initChat);
-    window.addEventListener('load', initChat);
+    document.getElementById('resetBtn').addEventListener('click', () => initChat());
+    window.addEventListener('load', () => initChat());
   </script>
 </body>
 </html>
